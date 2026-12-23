@@ -99,6 +99,29 @@ dev   (集成分支)      ◄────  所有 feature 合并回这里
 
 ---
 
+## 3.5 发布流程（dev → PR → main）
+
+功能在 dev 上稳定后，**不直接 push main**，而是走 PR：
+
+1. **确认 dev 已推送**
+   ```bash
+   git checkout dev && git pull origin dev
+   git push origin dev
+   ```
+2. **在 GitHub 发起 PR**
+   - base 分支：`main`  ←  compare 分支：`dev`
+   - 标题示例：`release: 发布 xxx 功能`
+3. **Review 后合并**：在 GitHub 页面点 Merge（GitHub 端强制走这一步）。
+4. 合并完成后，本地同步：
+   ```bash
+   git checkout main && git pull origin main
+   git checkout dev && git pull origin dev
+   ```
+
+> ⚠️ main 只能通过这个 PR 流程更新，任何 `git push origin main` 都会被远程拒绝。
+
+---
+
 ## 4. 本地强制保护（已配置 git hook）
 
 为了物理上防止误提交 `main`，仓库已安装 `pre-commit` 钩子（见 `.git/hooks/pre-commit`）：
@@ -107,12 +130,19 @@ dev   (集成分支)      ◄────  所有 feature 合并回这里
 
 ---
 
-## 5. 远程保护建议（GitHub 端）
+## 5. 远程保护规则（GitHub 端 · main 分支）
 
-在 GitHub 仓库 Settings → Branches → Branch protection rules：
-- 保护 `main`：
-  - Require a pull request before merging ✅
-  - Require status checks ✅
-  - Restrict who can push ✅（仅管理员）
-- 保护 `dev`：
-  - 禁止直接 push，仅允许通过 PR 合并（可选，团队规模小可放宽）。
+仓库 `taotao122215/lianxi1` 对 **main** 配置 Branch protection：
+
+| 规则项 | 设置 | 含义 |
+|--------|------|------|
+| Require a pull request before merging | ✅ 开启 | 必须通过 PR 才能合并到 main |
+| Require approvals | 可选 | 至少 1 人 approve |
+| Require status checks | 可选 | CI 通过后才能合并 |
+| Restrict pushes that create matching branches | ✅ 开启 | **禁止任何人直接 push 到 main** |
+| Allow force pushes | ❌ 关闭 | 禁止强制推送 |
+| Allow deletions | ❌ 关闭 | **禁止删除 main 分支** |
+
+配置入口：GitHub 仓库 → Settings → Branches → Branch protection rules → Add rule → Branch name pattern 填 `main`。
+
+> 这些规则与本地 hook 双保险：本地拦截"误提交"，远程拦截"误推送/误删除"。
