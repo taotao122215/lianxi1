@@ -1,4 +1,5 @@
-const BASE = 'http://localhost:8000'
+// 开发时直连后端 :8000；容器部署时由 nginx 以 /api 反向代理（相对路径同源）
+const BASE = import.meta.env.DEV ? 'http://localhost:8000' : ''
 
 export function getToken() {
     return localStorage.getItem('ds_token') || ''
