@@ -37,3 +37,19 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Env（含密钥，绝不提交）
+.env
+.env.*
+!.env.example
+
+# OS / Misc
+Thumbs.db
